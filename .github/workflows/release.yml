@@ -1,0 +1,52 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vsix:
+    runs-on: ubuntu-latest
+    steps:
+      # This repository may use the SHA-256 object format, which
+      # actions/checkout cannot fetch. Download the tag tarball instead.
+      - name: Fetch source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir src
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_REF_NAME}" \
+            | tar xz -C src --strip-components=1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test
+        run: cd src && node --test --test-timeout=60000 test/*.test.js
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          NAME="dshremf-${GITHUB_REF_NAME#v}.vsix"
+          cd src
+          npx --yes @vscode/vsce@3 package --no-dependencies -o "../${NAME}"
+          cd ..
+          sha256sum "${NAME}"
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          NAME="dshremf-${GITHUB_REF_NAME#v}.vsix"
+          gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
+            gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --generate-notes --title "${GITHUB_REF_NAME}"
+          gh release upload "${GITHUB_REF_NAME}" "${NAME}" --repo "${GITHUB_REPOSITORY}" --clobber

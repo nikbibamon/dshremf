@@ -1,0 +1,148 @@
+{
+  "name": "dshremf",
+  "displayName": "dshremf — BYOK coding agent",
+  "description": "Local-first coding agent for VS Code with direct provider access (OpenRouter, DeepSeek, Ollama) and SHA-256 rewind. No cloud account, no service in the middle.",
+  "version": "0.1.0",
+  "publisher": "nikbibamon",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nikbibamon/dshremf.git"
+  },
+  "homepage": "https://github.com/nikbibamon/dshremf",
+  "bugs": {
+    "url": "https://github.com/nikbibamon/dshremf/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "agent",
+    "byok",
+    "openrouter",
+    "deepseek",
+    "ollama",
+    "rewind"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onView:dshremf.chat"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "dshremf",
+          "title": "dshremf",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "dshremf": [
+        {
+          "id": "dshremf.chat",
+          "name": "dshremf",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "dshremf.openChat",
+        "title": "dshremf: Open chat",
+        "category": "dshremf"
+      },
+      {
+        "command": "dshremf.setApiKey",
+        "title": "dshremf: Set provider API key",
+        "category": "dshremf"
+      },
+      {
+        "command": "dshremf.selectModel",
+        "title": "dshremf: Select model",
+        "category": "dshremf"
+      },
+      {
+        "command": "dshremf.rewindLast",
+        "title": "dshremf: Rewind last edit",
+        "category": "dshremf"
+      },
+      {
+        "command": "dshremf.rewindOpen",
+        "title": "dshremf: Rewind history",
+        "category": "dshremf"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "dshremf.selectModel",
+          "when": "view == dshremf.chat",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dshremf.rewindOpen",
+          "when": "view == dshremf.chat",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "dshremf.openChat",
+        "key": "ctrl+alt+d",
+        "mac": "cmd+alt+d"
+      }
+    ],
+    "configuration": {
+      "title": "dshremf",
+      "properties": {
+        "dshremf.provider": {
+          "type": "string",
+          "enum": [
+            "openrouter",
+            "deepseek",
+            "ollama",
+            "custom"
+          ],
+          "default": "openrouter",
+          "description": "Direct model provider. API keys are stored in VS Code SecretStorage, never in settings."
+        },
+        "dshremf.model": {
+          "type": "string",
+          "default": "",
+          "description": "Model id. Empty uses the provider default (openrouter: deepseek/deepseek-chat, deepseek: deepseek-chat, ollama: llama3.2:3b)."
+        },
+        "dshremf.baseUrl": {
+          "type": "string",
+          "default": "",
+          "description": "OpenAI-compatible base URL for the custom provider, for example http://127.0.0.1:1234/v1. https is required for remote hosts."
+        },
+        "dshremf.agentMode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Let the model use local read, edit and run tools in a bounded loop. Off means plain chat."
+        },
+        "dshremf.maxSteps": {
+          "type": "number",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Maximum agent steps per request."
+        },
+        "dshremf.fullAccess": {
+          "type": "boolean",
+          "default": false,
+          "description": "Apply file edits and run commands without a per-step confirmation inside the opened folder. Shell chains stay disabled."
+        }
+      }
+    }
+  }
+}
